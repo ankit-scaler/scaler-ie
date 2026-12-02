@@ -62,6 +62,12 @@ as $$
      where created_at >= p_since and (p_until is null or created_at <= p_until)
        and user_email not ilike '%@scaler.com' and path = '/assignments'
     union all
+    -- Opening an assignment proves a visit to the tab; still one per learner per day.
+    select (created_at at time zone 'Asia/Kolkata')::date, 'assignments', user_email, ''
+      from assignment_views
+     where created_at >= p_since and (p_until is null or created_at <= p_until)
+       and user_email not ilike '%@scaler.com'
+    union all
     select (created_at at time zone 'Asia/Kolkata')::date, 'packets', user_email, ''
       from packet_views
      where created_at >= p_since and (p_until is null or created_at <= p_until)

@@ -13,13 +13,14 @@ const GRAINS: { k: Grain; label: string; hint: string }[] = [
 ];
 
 const ROWS: { k: string; label: string; desc: string }[] = [
-  { k: "app", label: "App unique users", desc: "Users who opened the app" },
-  { k: "questions", label: "Unique users visiting Questions", desc: "Users on the Questions tab" },
-  { k: "assignments", label: "Unique users visiting Assignments", desc: "Users on the Assignments tab" },
-  { k: "packets", label: "Unique users visiting Packets", desc: "Users on the Packets tab" },
-  { k: "trending", label: "Trending roles", desc: "Users on the Trending roles tab" },
-  { k: "hiring", label: "Hiring", desc: "Users on the Hiring tab" },
-  { k: "crash_course", label: "Crash Course", desc: "Users who clicked Crash Course (counted from the day click tracking went live)" },
+  { k: "app", label: "Visits (opened app, any page)", desc: "Learners who opened the app on any page" },
+  { k: "active", label: "Active users (did a search)", desc: "Learners who picked a company + role or a topic on Questions, or company + role on Assignments" },
+  { k: "questions", label: "Visited Questions", desc: "Learners who opened the Questions tab" },
+  { k: "assignments", label: "Visited Assignments", desc: "Learners who opened the Assignments tab or an assignment" },
+  { k: "packets", label: "Visited Packets", desc: "Learners who opened the Packets tab" },
+  { k: "trending", label: "Visited Trending roles", desc: "Learners who opened the Trending roles tab" },
+  { k: "hiring", label: "Visited Hiring", desc: "Learners who opened the Hiring tab" },
+  { k: "crash_course", label: "Clicked Crash Course", desc: "Learners who clicked Crash Course (counted from the day click tracking went live)" },
 ];
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -67,13 +68,16 @@ export default function PeriodMetrics({ downloadCsv }: { downloadCsv: (filename:
     return { cur, ch: change(cur, prev) };
   };
 
+  const rowLabel = (r: { k: string; label: string }) =>
+    r.k === "app" && grain === "day" ? "Daily visits (opened app, any page)" : r.label;
+
   const download = () => {
     if (!data) return;
     const head: (string | number)[] = ["Metric", "Description"];
     shown.forEach(p => { head.push(periodLabel(grain, p), `${periodLabel(grain, p)} change vs previous`); });
     const rows: (string | number)[][] = [head];
     ROWS.forEach(r => {
-      const line: (string | number)[] = [r.label, r.desc];
+      const line: (string | number)[] = [rowLabel(r), r.desc];
       shown.forEach((_, i) => { const c = cell(r.k, i); line.push(c.cur, fmtChange(c.ch, c.cur)); });
       rows.push(line);
     });
@@ -82,7 +86,7 @@ export default function PeriodMetrics({ downloadCsv }: { downloadCsv: (filename:
 
   return (
     <Card
-      title="App & tab usage — unique users"
+      title="Visits & active users — unique learners"
       accent="acad"
       action={
         <div className="flex items-center gap-2">
@@ -122,7 +126,7 @@ export default function PeriodMetrics({ downloadCsv }: { downloadCsv: (filename:
             <tbody>
               {ROWS.map(r => (
                 <tr key={r.k} className="border-b border-edge/60 last:border-0">
-                  <td className="py-2.5 pr-4" title={r.desc}>{r.label}</td>
+                  <td className="py-2.5 pr-4" title={r.desc}>{rowLabel(r)}</td>
                   {shown.map((p, i) => {
                     const { cur, ch } = cell(r.k, i);
                     const color = ch === null ? "text-mute" : ch > 0 ? "text-emerald-500" : ch < 0 ? "text-red-500" : "text-mute";
@@ -138,7 +142,7 @@ export default function PeriodMetrics({ downloadCsv }: { downloadCsv: (filename:
             </tbody>
           </table>
           <p className="mt-3 text-xs text-mute">
-            Each learner counts once per period. Change is vs the period before it. The current, unfinished period is not shown. Internal @scaler.com accounts are excluded. Days are IST.
+            Visit = opened it. Active user = did a search. Each learner counts once per period. Questions and Assignments visits from before tab-open tracking are minimums (searchers, plus assignment openers). Change is vs the period before it. The current, unfinished period is not shown. Internal @scaler.com accounts are excluded. Days are IST.
           </p>
         </div>
       )}

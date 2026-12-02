@@ -672,14 +672,14 @@ export default function AdminTracking() {
     const d = await fetchStatsWindow(from, to);
     if (!d) { alert("Couldn't load data for that range."); return; }
     const rows: (string | number)[][] = [["Email", "Date"], ...buildActiveUserRows(d.sessions).map(r => [r.email, r.date])];
-    downloadCsv(`admin-active-users-${from}_to_${to}.csv`, rows);
+    downloadCsv(`admin-daily-visits-${from}_to_${to}.csv`, rows);
   };
 
   const exportSearchedUsersCsv = async (from: string, to: string) => {
     const d = await fetchStatsWindow(from, to);
     if (!d) { alert("Couldn't load data for that range."); return; }
     const rows: (string | number)[][] = [["Email", "Date"], ...buildSearchedUserRows(d.views).map(r => [r.email, r.date])];
-    downloadCsv(`admin-daily-searches-${from}_to_${to}.csv`, rows);
+    downloadCsv(`admin-daily-active-users-${from}_to_${to}.csv`, rows);
   };
 
   const exportContentEngagementCsv = async (from: string, to: string) => {
@@ -950,7 +950,7 @@ export default function AdminTracking() {
       <SectionLabel accent="acad" id="sec-overview" note="Daily activity across the whole app. A learner is counted once per day for each chart.">Overview</SectionLabel>
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card title="Daily Visits (Opened App)" accent="acad"
+        <Card title="Daily visits (opened app, any page)" accent="acad"
           action={<ExportButton defaultFrom={customFrom} defaultTo={customTo} onExport={exportActiveUsersCsv} />}
         >
           <ResponsiveContainer width="100%" height={220}>
@@ -959,11 +959,11 @@ export default function AdminTracking() {
               <XAxis dataKey="day" stroke="rgb(var(--mute))" fontSize={11} />
               <YAxis stroke="rgb(var(--mute))" fontSize={11} allowDecimals={false} />
               <Tooltip contentStyle={{ background: "rgb(var(--panel))", border: "1px solid rgb(var(--edge))", borderRadius: 8, color: "rgb(var(--text))" }} />
-              <Line type="linear" dataKey="activeUsers" name="Active users" stroke="rgb(var(--acad))" strokeWidth={2} dot={{ r: 2 }} />
+              <Line type="linear" dataKey="activeUsers" name="Visits" stroke="rgb(var(--acad))" strokeWidth={2} dot={{ r: 2 }} />
             </LineChart>
           </ResponsiveContainer>
         </Card>
-        <Card title="Daily searches — company/role/topic" accent="dsml"
+        <Card title="Daily active users (did a search)" accent="dsml"
           action={<ExportButton defaultFrom={customFrom} defaultTo={customTo} onExport={exportSearchedUsersCsv} />}
         >
           <p className="mb-2 text-xs text-mute">Learners who narrowed the filters to a specific company & role, or a topic, that day.</p>
@@ -973,7 +973,7 @@ export default function AdminTracking() {
               <XAxis dataKey="day" stroke="rgb(var(--mute))" fontSize={11} />
               <YAxis stroke="rgb(var(--mute))" fontSize={11} allowDecimals={false} />
               <Tooltip contentStyle={{ background: "rgb(var(--panel))", border: "1px solid rgb(var(--edge))", borderRadius: 8, color: "rgb(var(--text))" }} />
-              <Line type="linear" dataKey="searchedUsers" name="Searched users" stroke="rgb(var(--dsml))" strokeWidth={2} dot={{ r: 2 }} />
+              <Line type="linear" dataKey="searchedUsers" name="Active users" stroke="rgb(var(--dsml))" strokeWidth={2} dot={{ r: 2 }} />
             </LineChart>
           </ResponsiveContainer>
         </Card>
@@ -1039,11 +1039,11 @@ export default function AdminTracking() {
 
       <PeriodMetrics downloadCsv={downloadCsv} />
 
-      <SectionLabel accent="acad" id="sec-questions" note="Nav tab “Questions”. Counted when a learner narrows to a company + role or a topic; just opening the page isn’t counted.">Questions</SectionLabel>
+      <SectionLabel accent="acad" id="sec-questions" note="Nav tab “Questions”. A visit is counted when the tab is opened; searches are broken down below.">Questions</SectionLabel>
 
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Stat label="Total visits (unique, per learner per day)" value={questionsVisits} accent="acad"
-          definition="Counts a search (picking a company+role or a topic) — opening the page without narrowing a filter isn't counted." />
+          definition="Opening the tab counts. Days before tab-open tracking include only learners who searched." />
 
       </section>
 
@@ -1129,11 +1129,11 @@ export default function AdminTracking() {
         </div>
       </Card>
 
-      <SectionLabel accent="dsml" id="sec-assignments" note="Nav tab “Assignments”. Counted when a learner narrows to a company + role, and each assignment opened.">Assignments</SectionLabel>
+      <SectionLabel accent="dsml" id="sec-assignments" note="Nav tab “Assignments”. A visit is counted when the tab is opened; each assignment opened is listed below.">Assignments</SectionLabel>
 
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Stat label="Total visits (unique, per learner per day)" value={assignmentsVisits} accent="dsml"
-          definition="Counts a search (narrowing to a company + role) — opening the page without narrowing a filter isn't counted." />
+          definition="Opening the tab or an assignment counts. Days before tab-open tracking include only learners who opened an assignment or searched." />
 
       </section>
 
@@ -1403,7 +1403,7 @@ export default function AdminTracking() {
         )}
       </Card>
 
-      <SectionLabel accent="acad" id="sec-users" note="Every learner active in this window, with their number of views and last activity.">Users</SectionLabel>
+      <SectionLabel accent="acad" id="sec-users" note="Every learner who visited in this window, with their number of views and last activity.">Users</SectionLabel>
 
       <Card title={`Users (${perUser.length})`} accent="dsml">
         <div className="overflow-x-auto">

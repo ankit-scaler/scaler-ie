@@ -3,6 +3,7 @@ import { useMemo, useState, useEffect } from "react";
 import Filters, { FilterState } from "./Filters";
 import QuestionCard from "./QuestionCard";
 import { useUrlFilterState } from "@/lib/useUrlFilterState";
+import { recordPageView } from "@/lib/track-client";
 
 export type Q = {
   id: number; program: string; company: string; role: string; round: string | null;
@@ -43,6 +44,9 @@ export default function QuestionsView({ initial }: { initial: Q[] }) {
       (!qLower || x.question.toLowerCase().includes(qLower) || effectiveTopic(x).toLowerCase().includes(qLower))
     );
   }, [initial, state]);
+
+  // Visit = the tab was opened. Searches are logged separately below.
+  useEffect(() => { recordPageView("/"); }, []);
 
   // Fire a view event when filters narrow to a specific company+role, or to
   // a topic on its own — whichever fields are actually set ride along on

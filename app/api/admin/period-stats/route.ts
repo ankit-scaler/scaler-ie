@@ -5,7 +5,7 @@ import { supabaseServer, supabaseAdmin } from "@/lib/supabase-server";
 // Counting happens in Postgres (supabase/add_admin_period_activity.sql).
 
 type Grain = "day" | "week" | "month";
-const METRICS = ["app", "questions", "assignments", "packets", "trending", "hiring", "crash_course"] as const;
+const METRICS = ["app", "active", "questions", "assignments", "packets", "trending", "hiring", "crash_course"] as const;
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 

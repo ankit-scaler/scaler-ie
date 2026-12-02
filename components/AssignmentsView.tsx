@@ -3,6 +3,7 @@ import { useMemo, useEffect } from "react";
 import Filters, { FilterState } from "./Filters";
 import AssignmentCard from "./AssignmentCard";
 import { useUrlFilterState } from "@/lib/useUrlFilterState";
+import { recordPageView } from "@/lib/track-client";
 
 export type A = { id: number; program: string | null; company: string; role: string; round: string | null; link: string | null };
 
@@ -26,6 +27,9 @@ export default function AssignmentsView({ initial }: { initial: A[] }) {
       (!qL || `${x.company} ${x.role}`.toLowerCase().includes(qL))
     );
   }, [initial, state]);
+
+  // Visit = the tab was opened. Searches are logged separately below.
+  useEffect(() => { recordPageView("/assignments"); }, []);
 
   // Logged only when exactly one role is selected (multi-role browsing would
   // inflate the Tracking page's "searched" counts).

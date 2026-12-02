@@ -50,6 +50,24 @@ as $$
        and v.created_at >= (w.since::timestamp at time zone 'Asia/Kolkata')
        and v.created_at <  (w.cur::timestamp  at time zone 'Asia/Kolkata')
        and v.user_email not ilike '%@scaler.com'
+    union all
+    -- Active user = did a search (company, role or topic set), once per period.
+    select w.g, 'active', v.user_email,
+           date_trunc(w.g, v.created_at at time zone 'Asia/Kolkata')::date
+      from page_views v, win w
+     where coalesce(nullif(v.company, ''), nullif(v.role, ''), nullif(v.topic, '')) is not null
+       and v.created_at >= (w.since::timestamp at time zone 'Asia/Kolkata')
+       and v.created_at <  (w.cur::timestamp  at time zone 'Asia/Kolkata')
+       and v.user_email not ilike '%@scaler.com'
+    union all
+    -- Opening an assignment proves a visit to the Assignments tab (fills in days
+    -- before tab opens were recorded). count(distinct) keeps one per learner.
+    select w.g, 'assignments', a.user_email,
+           date_trunc(w.g, a.created_at at time zone 'Asia/Kolkata')::date
+      from assignment_views a, win w
+     where a.created_at >= (w.since::timestamp at time zone 'Asia/Kolkata')
+       and a.created_at <  (w.cur::timestamp  at time zone 'Asia/Kolkata')
+       and a.user_email not ilike '%@scaler.com'
   )
   select ev.period, ev.k, count(distinct ev.e)::int
     from ev
